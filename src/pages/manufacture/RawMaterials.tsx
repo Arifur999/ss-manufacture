@@ -124,16 +124,42 @@ export default function RawMaterials() {
       toast.error(t('mfg_nameCodeRequired', 'Name and code are required'))
       return
     }
+    // Checked here rather than quietly fixed: 2.5 used to be saved as 2 and
+    // -5 as 0 with a "saved" toast, and a cleared cost was sent as "leave it
+    // unchanged" while the toast said it was updated.
+    const cost = form.cost_price === '' ? 0 : Number(form.cost_price)
+    if (!Number.isFinite(cost) || cost < 0) {
+      toast.error(t('mfg_costInvalid', 'Cost per unit must be 0 or more'))
+      return
+    }
+    const opening = form.opening_qty === '' ? 0 : Number(form.opening_qty)
+    if (!editing && (!Number.isInteger(opening) || opening < 0)) {
+      toast.error(t('mfg_openingInvalid', 'Opening stock must be a whole number, 0 or more - use a smaller unit for fractions'))
+      return
+    }
+    const unit = form.unit.trim()
+    const inStock = editing ? (stock[editing.id] ?? 0) : 0
+    if (editing && inStock > 0 && unit !== (editing.unit || '').trim()) {
+      // The stock and its cost are counted in the old unit; renaming the
+      // unit converts nothing, so 50 kg would become 50 gram at the kg price.
+      const ok = await confirmAction({
+        title: t('mfg_unitChangeTitle', 'Change the unit?'),
+        message: `${editing.name}: ${formatNum(inStock)} ${editing.unit || ''} ${t('mfg_unitChangeBody', 'in stock. Changing the unit does not convert the stock or its cost - the same number and cost per unit will be read in the new unit. Only do this to correct a wrong unit.')} (${editing.unit || '-'} → ${unit || '-'})`,
+        confirmText: t('mfg_unitChangeConfirm', 'Change unit'),
+        cancelText: t('mfg_cancel', 'Cancel'),
+      })
+      if (!ok) return
+    }
     const payload: Record<string, unknown> = {
       product_code: form.product_code.trim(),
       name: form.name.trim(),
       category: form.category.trim() || null,
-      unit: form.unit.trim() || null,
-      cost_price: form.cost_price === '' ? null : Number(form.cost_price),
+      unit: unit || null,
+      cost_price: cost,
       supplier_id: form.supplier_id || null,
       item_type: 'raw_material',
     }
-    if (!editing) payload.opening_qty = form.opening_qty === '' ? null : Math.max(0, Math.trunc(Number(form.opening_qty)))
+    if (!editing) payload.opening_qty = opening
 
     setSaving(true)
     try {

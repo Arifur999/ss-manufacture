@@ -1,7 +1,7 @@
 /**
  * What a team member may reach, and the one thing they may destroy.
  *
- * The mirror of hatim_Backend/src/app/shared/permissions.ts. The two lists are
+ * The mirror of ss-manufacture-backend/src/app/shared/permissions.ts. The two lists are
  * separate repos and have to be edited together: the backend drops any name it
  * does not recognise, so a permission added here alone is stored as nothing and
  * silently grants nothing. PERMISSION_FINGERPRINT below turns a mismatch into a
@@ -174,6 +174,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     // build and can delete a raw material.
     key: 'manufacture', navKey: 'manufacture', title: 'Manufacture',
     items: [
+      { name: 'page:manufacture.dashboard', label: 'Dashboard' },
       { name: 'page:manufacture.new', label: 'New Build' },
       { name: 'page:manufacture.list', label: 'Build History' },
       { name: 'page:manufacture.materials', label: 'Raw Materials' },
@@ -277,7 +278,7 @@ export function fingerprintPermissions(names: readonly string[]): string {
 
 /**
  * What the vocabulary hashes to right now, asserted against the same literal in
- * hatim_Backend's permissions.test.ts.
+ * ss-manufacture-backend's permissions.test.ts.
  *
  * The two files live in separate repos with separate CI, so nothing compares
  * them at build time. This does: change the list in one repo and that repo's
@@ -324,7 +325,7 @@ export const PERMISSION_TEMPLATES: Record<string, string[]> = {
     'page:products.list', 'page:products.update-price',
     'page:inventory.stock',
     'page:purchase.orders', 'page:purchase.drafts', 'page:purchase.ledger', 'page:purchase.pending', 'page:purchase.receiveLedger',
-    'page:manufacture.new', 'page:manufacture.list', 'page:manufacture.materials',
+    'page:manufacture.dashboard', 'page:manufacture.new', 'page:manufacture.list', 'page:manufacture.materials',
     'page:damage.dashboard', 'page:damage.entries', 'page:damage.receive', 'page:damage.transactions',
     'page:supplier.dashboard', 'page:supplier.report', 'page:supplier.ledger', 'page:supplier.targets',
     'act:products.delete',
@@ -411,7 +412,8 @@ export const ROUTE_ACCESS: Record<string, Access> = {
   '/purchase/pending-products': 'page:purchase.pending',
   '/purchase/receive-ledger': 'page:purchase.receiveLedger',
 
-  '/manufacture': 'page:manufacture.new',
+  '/manufacture': 'page:manufacture.dashboard',
+  '/manufacture/dashboard': 'page:manufacture.dashboard',
   '/manufacture/new': 'page:manufacture.new',
   '/manufacture/list': 'page:manufacture.list',
   '/manufacture/materials': 'page:manufacture.materials',
@@ -529,6 +531,14 @@ export function canReach(
  */
 export const ROLE_LIMITED: Record<string, readonly string[]> = {
   '/marketing': ['owner', 'manager'],
+  // Building, costing and the raw-material forms are owner/manager by role on
+  // the server (manufacture.route.ts, product.route.ts); Build History is
+  // readable by the accountant too. Without these a sales staff account
+  // reached pages whose every button came back "Forbidden".
+  '/manufacture/dashboard': ['owner', 'manager', 'accountant'],
+  '/manufacture/new': ['owner', 'manager'],
+  '/manufacture/materials': ['owner', 'manager'],
+  '/manufacture/list': ['owner', 'manager', 'accountant'],
 }
 
 /**

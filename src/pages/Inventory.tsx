@@ -465,7 +465,7 @@ export default function Inventory() {
           value={typeFilter}
           onChange={e => setTypeFilter(e.target.value as 'all' | 'product' | 'raw_material')}
           className="input w-44"
-          aria-label="Filter by type"
+          aria-label={t('inv_filterByType', 'Filter by type')}
         >
           <option value="all">{t('mfg_typeAll', 'All items')}</option>
           <option value="product">{t('mfg_typeProducts', 'Products')}</option>

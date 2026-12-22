@@ -68,6 +68,24 @@ describe('canReach', () => {
     expect(canReach('sales_staff', [], '/marketing/leads')).toBe(true)
   })
 
+  it('keeps Manufacture to the roles its server allows, whatever is ticked', () => {
+    // Building and raw materials: owner and manager only on the server.
+    for (const path of ['/manufacture/new', '/manufacture/materials']) {
+      expect(canReach('sales_staff', [], path), path).toBe(false)
+      expect(canReach('accountant', ALL_PERMISSIONS, path), path).toBe(false)
+      expect(canReach('manager', [], path), path).toBe(true)
+    }
+    // Reading - the dashboard and the history - is open to the accountant too.
+    for (const path of ['/manufacture/dashboard', '/manufacture/list']) {
+      expect(canReach('sales_staff', [], path), path).toBe(false)
+      expect(canReach('accountant', [], path), path).toBe(true)
+      expect(canReach('manager', [], path), path).toBe(true)
+    }
+    // Ticks still narrow within the role.
+    expect(canReach('manager', ['page:manufacture.list'], '/manufacture/dashboard')).toBe(false)
+    expect(canReach('manager', ['page:manufacture.dashboard'], '/manufacture/dashboard')).toBe(true)
+  })
+
   it('restricts a staff member to the pages they hold', () => {
     const granted = ['page:sales.new', 'page:customers.list']
     expect(canReach('sales_staff', granted, '/sales')).toBe(true)
@@ -234,14 +252,14 @@ describe('the permission list itself', () => {
   /**
    * The lockstep check.
    *
-   * The same literal is asserted in hatim_Backend/src/app/shared/permissions.test.ts.
+   * The same literal is asserted in ss-manufacture-backend/src/app/shared/permissions.test.ts.
    * The two files live in separate repos with separate CI so nothing can compare
    * them at build time - this can. When it fails, look at the OTHER repo before
    * you edit the number.
    */
   it('hashes to the value the backend also asserts', () => {
-    expect(PERMISSION_FINGERPRINT).toBe('63-a10a6dfe')
-    expect(PAGE_PERMISSIONS).toHaveLength(53)
+    expect(PERMISSION_FINGERPRINT).toBe('64-48ab0e7e')
+    expect(PAGE_PERMISSIONS).toHaveLength(54)
     expect(DELETE_PERMISSIONS).toHaveLength(10)
   })
 

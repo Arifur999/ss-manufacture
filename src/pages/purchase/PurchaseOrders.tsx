@@ -20,6 +20,7 @@ import { createPurchase as createPurchaseRequest, deletePurchaseReceive, receive
 import { createOpeningStockBatch, createReceiveStockBatch } from '../../lib/fifoInventory'
 import { NoValue } from '../../components/CellValue'
 import { upcomingByProduct } from '../../lib/pendingProducts'
+import { MATERIAL_UNITS } from '../../lib/manufactureCost'
 
 type OrderStatus = 'pending' | 'partial' | 'received'
 
@@ -168,6 +169,8 @@ export default function PlaceOrder() {
     opening_qty: 0,
     size: '',
     weight: '',
+    item_type: 'product' as 'product' | 'raw_material',
+    unit: '',
   })
 
   const [receiveForm, setReceiveForm] = useState({
@@ -366,7 +369,7 @@ export default function PlaceOrder() {
   }
 
   function resetQuickProductForm() {
-    setQuickProductForm({ product_code: '', name: '', image_url: '', supplier_id: '', cost_price: 0, discount: 0, selling_price: 0, opening_qty: 0, size: '', weight: '' })
+    setQuickProductForm({ product_code: '', name: '', image_url: '', supplier_id: '', cost_price: 0, discount: 0, selling_price: 0, opening_qty: 0, size: '', weight: '', item_type: 'product', unit: '' })
   }
 
   function removeMissingProductColumn(payload: any, error: any) {
@@ -405,6 +408,10 @@ export default function PlaceOrder() {
         opening_qty: Number(quickProductForm.opening_qty || 0),
         size: quickProductForm.size || null,
         weight: quickProductForm.weight || null,
+        // A raw material bought here is counted in its own unit and kept off
+        // the Product List and the sale screen, as one added on Raw Materials.
+        item_type: quickProductForm.item_type,
+        ...(quickProductForm.item_type === 'raw_material' ? { unit: quickProductForm.unit.trim() || 'pcs' } : {}),
         is_active: true,
         owner_id: user?.id,
       }
@@ -413,7 +420,7 @@ export default function PlaceOrder() {
       let { data: product, error } = await supabase
         .from('products')
         .insert(payload)
-        .select('id, product_code, name, cost_price, selling_price, image_url')
+        .select('id, product_code, name, cost_price, selling_price, image_url, item_type, unit')
         .maybeSingle()
 
       for (let attempt = 0; error && attempt < 3; attempt += 1) {
@@ -423,7 +430,7 @@ export default function PlaceOrder() {
         const retry = await supabase
           .from('products')
           .insert(payload)
-          .select('id, product_code, name, cost_price, selling_price, image_url')
+          .select('id, product_code, name, cost_price, selling_price, image_url, item_type, unit')
           .maybeSingle()
         product = retry.data
         error = retry.error
@@ -1548,6 +1555,36 @@ export default function PlaceOrder() {
                 placeholder="e.g., Wooden Chair"
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="label" htmlFor="purchase-orders-item-type">{t('po_itemType', 'Type')}</label>
+              <select id="purchase-orders-item-type"
+                className="input"
+                value={quickProductForm.item_type}
+                onChange={e => setQuickProductForm({ ...quickProductForm, item_type: e.target.value as 'product' | 'raw_material' })}
+              >
+                <option value="product">{t('po_itemTypeProduct', 'Product for sale')}</option>
+                <option value="raw_material">{t('po_itemTypeRaw', 'Raw material (for Manufacture)')}</option>
+              </select>
+            </div>
+            {quickProductForm.item_type === 'raw_material' && (
+              <div>
+                <label className="label" htmlFor="purchase-orders-unit">{t('mfg_unit', 'Unit')}</label>
+                <input id="purchase-orders-unit"
+                  type="text"
+                  className="input"
+                  list="purchase-orders-units"
+                  value={quickProductForm.unit}
+                  onChange={e => setQuickProductForm({ ...quickProductForm, unit: e.target.value })}
+                  placeholder="pcs, kg, cft..."
+                />
+                <datalist id="purchase-orders-units">
+                  {MATERIAL_UNITS.map(unit => <option key={unit} value={unit} />)}
+                </datalist>
+              </div>
+            )}
           </div>
 
           <div>

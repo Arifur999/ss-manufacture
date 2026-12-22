@@ -110,3 +110,55 @@ export const getManufacture = (id: string) => http.get<ManufactureEntry>(`/manuf
 export const getLastRecipe = (productId: string) => http.get<LastRecipe>(`/manufacture/last-recipe/${productId}`)
 
 export const deleteManufacture = (id: string) => http.delete<{ id: string }>(`/manufacture/${id}`)
+
+/** A raw material that has run out, or will within the cover days at recent use. */
+export type RunningLowMaterial = {
+  product_id: string
+  product_code: string
+  product_name: string
+  unit: string
+  available_qty: number
+  /** Used by builds over the last usage_window_days. */
+  used_qty: number
+  /** 0 when it has run out. */
+  days_left: number
+}
+
+export type ManufactureSummary = {
+  range: { from: string | null; to: string | null }
+  totals: {
+    builds: number
+    units: number
+    material_cost: number
+    extra_cost: number
+    total_cost: number
+    /** The period's builds at the selling price each was given. */
+    sales_value: number
+    /** Of the units made in the period, how many have been sold or used since. */
+    units_out: number
+  }
+  /** Built goods still in stock, at their build cost - as of now, whatever the range. */
+  built_stock: { units: number; value: number }
+  materials: {
+    count: number
+    stock_value: number
+    out_of_stock: number
+    running_low_total: number
+    running_low: RunningLowMaterial[]
+    usage_window_days: number
+    low_cover_days: number
+  }
+  /** The last six months, oldest first, a quiet month as zeros. */
+  monthly: { month: string; builds: number; units: number; material_cost: number; extra_cost: number }[]
+  top_products: { product_id: string; product_name: string; product_code: string; builds: number; units: number; total_cost: number }[]
+  top_materials: { product_id: string; product_name: string; unit: string; qty: number; total_cost: number }[]
+  recent: { id: string; doc_no: string; date: string; product_name: string; output_qty: number; total_cost: number; unit_cost: number }[]
+}
+
+export const getManufactureSummary = (range: { from?: string; to?: string } = {}) => {
+  const params = new URLSearchParams()
+  if (range.from) params.set('from', range.from)
+  if (range.to) params.set('to', range.to)
+  const query = params.toString()
+  return http.get<ManufactureSummary>(`/manufacture/summary${query ? `?${query}` : ''}`)
+}

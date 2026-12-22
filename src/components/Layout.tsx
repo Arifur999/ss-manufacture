@@ -139,6 +139,7 @@ export default function Layout() {
     {
       key: 'manufacture', label: t('nav_manufacture', 'Manufacture'), icon: <Factory size={18} weight="duotone" />,
       children: [
+        { key: 'manufactureDash', label: t('nav_dashboard'), icon: <LayoutDashboard size={16} />, path: '/manufacture/dashboard' },
         { key: 'manufactureNew', label: t('nav_manufactureNew', 'New Build'), icon: <Hammer size={16} />, path: '/manufacture/new' },
         { key: 'manufactureList', label: t('nav_manufactureList', 'Build History'), icon: <ListBullets size={16} />, path: '/manufacture/list' },
         { key: 'rawMaterials', label: t('nav_rawMaterials', 'Raw Materials'), icon: <Boxes size={16} />, path: '/manufacture/materials' },

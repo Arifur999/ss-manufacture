@@ -56,6 +56,7 @@ const PendingProducts = lazyWithReload(() => import('./pages/purchase/PendingPro
 const ReceiveLedger = lazyWithReload(() => import('./pages/purchase/ReceiveLedger'))
 const DraftSales = lazyWithReload(() => import('./pages/sales/DraftSales'))
 const Inventory = lazyWithReload(() => import('./pages/Inventory'))
+const ManufactureDashboard = lazyWithReload(() => import('./pages/manufacture/ManufactureDashboard'))
 const ManufactureNew = lazyWithReload(() => import('./pages/manufacture/ManufactureNew'))
 const ManufactureList = lazyWithReload(() => import('./pages/manufacture/ManufactureList'))
 const RawMaterials = lazyWithReload(() => import('./pages/manufacture/RawMaterials'))
@@ -284,7 +285,8 @@ function AppRoutes() {
         <Route path="/purchase/payments" element={<SupplierPayments />} />
         <Route path="/purchase/suppliers" element={<SupplierDashboard />} />
         <Route path="/purchase/supplier-report" element={<SupplierReport />} />
-        <Route path="/manufacture" element={<Navigate to="/manufacture/new" replace />} />
+        <Route path="/manufacture" element={<Navigate to="/manufacture/dashboard" replace />} />
+        <Route path="/manufacture/dashboard" element={<ManufactureDashboard />} />
         <Route path="/manufacture/new" element={<ManufactureNew />} />
         <Route path="/manufacture/list" element={<ManufactureList />} />
         <Route path="/manufacture/materials" element={<RawMaterials />} />

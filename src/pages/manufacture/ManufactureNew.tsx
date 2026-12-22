@@ -48,7 +48,9 @@ type CatalogItem = {
 type Line = { product_id: string; qty: number }
 type Charge = { key: number; label: string; amount: string }
 
-const EMPTY_FORM = {
+// A function, not a constant: a constant would fix the date when this file
+// first loads, and a tab left open past midnight would build with yesterday's.
+const emptyForm = () => ({
   product_id: '',
   output_qty: '1',
   date: todayISO(),
@@ -56,7 +58,12 @@ const EMPTY_FORM = {
   selling_price: '',
   notes: '',
   update_product_price: true,
-}
+})
+
+// The server's limits (manufacture.validation.ts / profit_pct Decimal(7,2)),
+// checked here first so the owner gets a sentence rather than "Validation failed".
+const MAX_PROFIT_PCT = 1000
+const MAX_TYPED_PROFIT_PCT = 99_999
 
 let chargeKey = 0
 const newCharge = (label = '', amount = ''): Charge => ({ key: ++chargeKey, label, amount })
@@ -81,7 +88,7 @@ export default function ManufactureNew() {
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
 
-  const [form, setForm] = useState(EMPTY_FORM)
+  const [form, setForm] = useState(emptyForm)
   // Which of the two price fields the owner typed last: that one is kept and
   // the other is worked out from it.
   const [priceMode, setPriceMode] = useState<'pct' | 'price'>('pct')
@@ -95,6 +102,7 @@ export default function ManufactureNew() {
 
   const [showQuickAdd, setShowQuickAdd] = useState(false)
   const [quickProduct, setQuickProduct] = useState({ name: '', product_code: '', category: '' })
+  const [addingProduct, setAddingProduct] = useState(false)
 
   const loadAll = useCallback(async () => {
     try {
@@ -144,7 +152,15 @@ export default function ManufactureNew() {
   const previewRequest = useRef(0)
   useEffect(() => {
     const valid = lines.filter(line => line.qty > 0)
-    if (!valid.length) { setPreview({}); return }
+    if (!valid.length) {
+      // Also retires any request still in flight, and clears "Working out
+      // cost..." - otherwise removing the last line mid-request left it (and a
+      // disabled Build button) showing until a line was added again.
+      previewRequest.current++
+      setPreview({})
+      setPreviewing(false)
+      return
+    }
     const id = ++previewRequest.current
     setPreviewing(true)
     const timer = setTimeout(() => {
@@ -246,7 +262,7 @@ export default function ManufactureNew() {
   }
 
   const resetBuild = () => {
-    setForm({ ...EMPTY_FORM, date: todayISO() })
+    setForm(emptyForm())
     setLines([])
     setCharges([newCharge(t('mfg_chargeLabour', 'Labour (Mistri)'))])
     setPriceMode('pct')
@@ -260,6 +276,10 @@ export default function ManufactureNew() {
       toast.error(t('mfg_nameCodeRequired', 'Name and code are required'))
       return
     }
+    // A double click would otherwise send two creates: one succeeds, the
+    // other comes back as "code already exists".
+    if (addingProduct) return
+    setAddingProduct(true)
     try {
       const created = await createProduct({
         name,
@@ -274,6 +294,8 @@ export default function ManufactureNew() {
       toast.success(t('mfg_productAdded', 'Product added'))
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not add the product')
+    } finally {
+      setAddingProduct(false)
     }
   }
 
@@ -288,6 +310,14 @@ export default function ManufactureNew() {
       return
     }
     if (priceMode === 'price' && typedPrice <= 0) { toast.error(t('mfg_priceRequired', 'Enter a selling price')); return }
+    if (priceMode === 'pct' && (totals.profitPct < 0 || totals.profitPct > MAX_PROFIT_PCT)) {
+      toast.error(t('mfg_pctRange', 'Profit % must be between 0 and 1000'))
+      return
+    }
+    if (priceMode === 'price' && Math.abs(profitPct) > MAX_TYPED_PROFIT_PCT) {
+      toast.error(t('mfg_priceTooHigh', 'That selling price is more than 1,000 times the cost per unit - please check it'))
+      return
+    }
 
     const confirmed = await confirmAction({
       title: t('mfg_confirmTitle', 'Build and add to inventory?'),
@@ -304,9 +334,15 @@ export default function ManufactureNew() {
         product_id: product.id,
         output_qty: totals.outputQty,
         materials: valid,
+        // Every charge the totals counted is sent. One left without a name
+        // used to be dropped here after the screen and the confirm had
+        // included it, so the saved cost came out lower than the one shown.
         charges: charges
-          .filter(charge => charge.label.trim() && Number(charge.amount) > 0)
-          .map(charge => ({ label: charge.label.trim(), amount: roundTaka(Number(charge.amount)) })),
+          .filter(charge => Number(charge.amount) > 0)
+          .map(charge => ({
+            label: charge.label.trim() || t('mfg_chargeOther', 'Other'),
+            amount: roundTaka(Number(charge.amount)),
+          })),
         ...(priceMode === 'price' ? { selling_price: typedPrice } : { profit_pct: totals.profitPct }),
         update_product_price: form.update_product_price,
         notes: form.notes.trim() || undefined,
@@ -316,6 +352,11 @@ export default function ManufactureNew() {
       loadAll()
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not save the build')
+      // Most often "not enough stock" because someone else used it meanwhile:
+      // fetch stock again and re-cost the lines, so the table marks what is
+      // short now instead of showing the old figures.
+      await loadAll()
+      setLines(current => [...current])
     } finally {
       setSaving(false)
     }
@@ -628,7 +669,7 @@ export default function ManufactureNew() {
                 </label>
                 {priceMode === 'pct' && Number(form.profit_pct) > 0 && totals.unitCost > 0 && (
                   <p className="text-xs text-slate-500">
-                    {formatCurr(totals.unitCost)} + {profitPct}% = {formatCurr(priceFromProfitPct(totals.unitCost, profitPct))}
+                    {formatCurr(totals.unitCost)} + {formatNum(profitPct)}% = {formatCurr(priceFromProfitPct(totals.unitCost, profitPct))}
                   </p>
                 )}
               </div>
@@ -673,7 +714,7 @@ export default function ManufactureNew() {
           <p className="text-xs text-slate-500">{t('mfg_quickAddHint', 'Its cost and price are filled in by the build.')}</p>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setShowQuickAdd(false)} className="btn-secondary">{t('mfg_cancel', 'Cancel')}</button>
-            <button type="button" onClick={saveQuickProduct} className="btn-primary">{t('mfg_add', 'Add')}</button>
+            <button type="button" onClick={saveQuickProduct} className="btn-primary" disabled={addingProduct}>{t('mfg_add', 'Add')}</button>
           </div>
         </div>
       </Modal>
