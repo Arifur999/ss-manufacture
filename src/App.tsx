@@ -17,6 +17,7 @@ import Login from './pages/Login'
 const Register = lazyWithReload(() => import('./pages/Register'))
 const ForgotPassword = lazyWithReload(() => import('./pages/ForgotPassword'))
 // Public: the app stores link to these, so they open signed in or out.
+const PublicCatalog = lazyWithReload(() => import('./pages/PublicCatalog'))
 const PrivacyPolicy = lazyWithReload(() => import('./pages/legal/PrivacyPolicy'))
 const AccountDeletion = lazyWithReload(() => import('./pages/legal/AccountDeletion'))
 
@@ -329,7 +330,33 @@ function AppRoutes() {
   )
 }
 
+/**
+ * The shop's public product link (/shop/<token>) is for customers. It gets its
+ * own small root with no AuthProvider, so it never asks who is signed in, never
+ * refreshes a session and has no route into the app - products and selling
+ * prices only (see catalog.route.ts in the backend). Nothing in the app links
+ * to it in-page (the share box opens it in a new tab), so reading the path once
+ * at start-up is enough.
+ */
+const isPublicShopPath = (path: string) => /^\/shop(\/|$)/.test(path)
+
+function PublicShopApp() {
+  return (
+    <BrowserRouter>
+      <LanguageProvider>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/shop/:token" element={<PublicCatalog />} />
+            <Route path="*" element={<PublicCatalog />} />
+          </Routes>
+        </Suspense>
+      </LanguageProvider>
+    </BrowserRouter>
+  )
+}
+
 export default function App() {
+  if (isPublicShopPath(window.location.pathname)) return <PublicShopApp />
   return (
     <BrowserRouter>
       <LanguageProvider>

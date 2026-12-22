@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
-import { MagnifyingGlassIcon as Search, DownloadSimpleIcon as Download, ImageIcon as Image, PrinterIcon as Printer, WarningIcon as Warning, XIcon as X } from '@phosphor-icons/react'
+import { MagnifyingGlassIcon as Search, DownloadSimpleIcon as Download, ImageIcon as Image, PrinterIcon as Printer, ShareNetworkIcon as ShareNetwork, WarningIcon as Warning, XIcon as X } from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
 import { printTable } from '../lib/printTable'
 import TableScroller from '../components/TableScroller'
@@ -11,6 +11,7 @@ import { useLang } from '../context/LanguageContext'
 import toast from 'react-hot-toast'
 import { NoValue } from '../components/CellValue'
 import Modal from '../components/Modal'
+import CatalogShareModal from '../components/CatalogShareModal'
 import { amountClass, formatDate } from '../lib/utils'
 
 type InventoryRow = {
@@ -207,6 +208,7 @@ export default function Inventory() {
   const [adjustRow, setAdjustRow] = useState<InventoryRow | null>(null)
   const [adjustForm, setAdjustForm] = useState({ qty_change: '', notes: '' })
   const [adjusting, setAdjusting] = useState(false)
+  const [showShare, setShowShare] = useState(false)
   const [history, setHistory] = useState<any[]>([])
   const [historyLoading, setHistoryLoading] = useState(false)
 
@@ -408,11 +410,17 @@ export default function Inventory() {
 
   return (
     <div className="p-6">
+      <CatalogShareModal isOpen={showShare} onClose={() => setShowShare(false)} />
       <PageHeader
         title={t('inventory_title')}
         subtitle={t('inventory_subtitle')}
         actions={
           <div className="flex items-center gap-2">
+            {/* The shop's public product link: customers see products and selling
+                prices only. Opens the share box, not the page itself. */}
+            <button onClick={() => setShowShare(true)} className="btn-primary flex items-center gap-1.5">
+              <ShareNetwork size={15} /> {t('cat_shareTitle', 'Customer View')}
+            </button>
             <button onClick={handlePrint} className="btn-secondary flex items-center gap-1.5">
               <Printer size={15} /> Print
             </button>
