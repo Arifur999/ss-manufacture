@@ -3,7 +3,7 @@ import { roundTaka } from './utils'
 // ---------------------------------------------------------------------------
 // What a build costs, and what to sell it for.
 //
-// A line-for-line copy of hatim_Backend/src/app/shared/manufactureCost.ts,
+// A line-for-line copy of ss-manufacture-backend/src/app/shared/manufactureCost.ts,
 // with the same tests. The New Build page previews these figures; the server
 // computes them again from the stock it actually draws and stores its own.
 // If the two ever disagreed, the screen would promise a price that is not the

@@ -11,9 +11,9 @@
  * `missing` line on one plan should be an `included` line on a dearer one.
  *
  * The SMS figures here must match PLAN_SMS_CREDITS and SIGNUP_SMS_CREDITS in
- * hatim_Backend/src/app/utils/smsGrants.ts, which is what actually tops the
+ * ss-manufacture-backend/src/app/utils/smsGrants.ts, which is what actually tops the
  * wallet up, and the trial length must match TRIAL_DAYS in
- * hatim_Backend/src/app/module/subscription/planSelection.ts, which is what
+ * ss-manufacture-backend/src/app/module/subscription/planSelection.ts, which is what
  * actually dates the trial. A card is a promise; these are what keeps it.
  */
 

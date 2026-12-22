@@ -1,6 +1,6 @@
 import type { DamageAction, DamageReceiveResult, DamageSource, DamageStatus } from '../../services/damage.services'
 
-// The server's copy of these rules is hatim_Backend/src/app/shared/damageStatus.ts.
+// The server's copy of these rules is ss-manufacture-backend/src/app/shared/damageStatus.ts.
 // They are written twice on purpose - the form has to grey a field out before
 // the request is sent, and the server has to refuse it whatever the form did -
 // but they must agree, so both sides keep the same names and the same shape.

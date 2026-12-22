@@ -28,7 +28,7 @@ import PhoneField from '../components/PhoneField'
 //
 //   a code     texted to the number; typing it signs in.
 //   a password asked for instead, when the number has never been proved by SMS
-//              (see hatim_Backend/src/app/shared/loginFlow.ts for why a text
+//              (see ss-manufacture-backend/src/app/shared/loginFlow.ts for why a text
 //              message must not open such an account).
 //
 // "Sign in with password" under the field goes to the password form directly;

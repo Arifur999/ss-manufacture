@@ -8,7 +8,7 @@ import {
   wholeQty,
 } from './manufactureCost'
 
-// The same cases as hatim_Backend/src/app/shared/manufactureCost.test.ts. The
+// The same cases as ss-manufacture-backend/src/app/shared/manufactureCost.test.ts. The
 // screen previews these figures and the server stores them; they must agree.
 
 const khat = {

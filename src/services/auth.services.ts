@@ -47,7 +47,7 @@ export const touchActivityRequest = () => http.post<{ touched: boolean }>('/auth
 // ---------------------------------------------------------------------------
 // Signing in with a phone number.
 //
-// Three calls, mirroring hatim_Backend/src/app/module/auth/auth.signin.service:
+// Three calls, mirroring ss-manufacture-backend/src/app/module/auth/auth.signin.service:
 //   loginStart     a number or an email -> the code screen, or the password box
 //   loginWithOtp   the number and the code texted to it
 //   loginWithPassword  the password - and, sent again with the code, both

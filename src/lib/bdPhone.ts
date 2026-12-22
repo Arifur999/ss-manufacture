@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Bangladeshi mobile numbers.
 //
-// The same rule as hatim_Backend/src/app/shared/bdPhone.ts, which is the one
+// The same rule as ss-manufacture-backend/src/app/shared/bdPhone.ts, which is the one
 // that actually guards the database. This copy exists so the registration form
 // can say what is wrong next to the field, instead of letting the owner press
 // Submit and reading it back off a server error.

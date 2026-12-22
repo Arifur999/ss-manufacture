@@ -64,7 +64,7 @@ describe('planFeatures', () => {
 
   it('quotes the SMS bundles the backend actually grants', () => {
     // These must match PLAN_SMS_CREDITS / SIGNUP_SMS_CREDITS in
-    // hatim_Backend/src/app/utils/smsGrants.ts - the card is a promise the
+    // ss-manufacture-backend/src/app/utils/smsGrants.ts - the card is a promise the
     // wallet has to keep.
     const en = PLAN_FEATURES.en
     expect(en.free_trial.included.some(line => line.includes('10 free SMS'))).toBe(true)
@@ -74,7 +74,7 @@ describe('planFeatures', () => {
 
   it('quotes the trial length the backend actually dates', () => {
     // Must match TRIAL_DAYS in
-    // hatim_Backend/src/app/module/subscription/planSelection.ts, which is
+    // ss-manufacture-backend/src/app/module/subscription/planSelection.ts, which is
     // what writes trial_end. A card promising a fortnight over a window of a
     // week is a complaint waiting to happen.
     const en = PLAN_FEATURES.en

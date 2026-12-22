@@ -106,7 +106,7 @@ jobs:
             rsync -az --delete \
                 -e "ssh -i ~/.ssh/id_ed25519 -o ConnectTimeout=20 -p ${{ secrets.VPS_SSH_PORT || 22 }}" \
                 dist/ \
-                "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:${{ secrets.VPS_APP_DIR }}/Hatim/dist/" \
+                "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:${{ secrets.VPS_APP_DIR }}/ss-manufacture/dist/" \
               && { echo "Uploaded on attempt $attempt"; exit 0; }
             code=$?
             echo "Upload attempt $attempt failed (rsync exit $code)"

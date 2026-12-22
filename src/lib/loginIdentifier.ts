@@ -3,7 +3,7 @@ import { normalizeBdPhone } from './bdPhone'
 // ---------------------------------------------------------------------------
 // What somebody typed into "phone number or email" on the sign-in pages.
 //
-// The mirror of hatim_Backend/src/app/shared/loginIdentifier.ts. The server is
+// The mirror of ss-manufacture-backend/src/app/shared/loginIdentifier.ts. The server is
 // the one that decides; this copy exists so the page can say "that is not a
 // phone number" beside the field instead of after a round trip.
 // ---------------------------------------------------------------------------

@@ -4,7 +4,7 @@
 // A lead is one VISIT; what happened to its number (offers, stopped, bought)
 // is kept once per number. Status is worked out from the number and the
 // shop's offer limit, exactly as the server does in
-// hatim_Backend/src/app/shared/leadStatus.ts - keep the two agreeing.
+// ss-manufacture-backend/src/app/shared/leadStatus.ts - keep the two agreeing.
 // ---------------------------------------------------------------------------
 
 import { normalizeBdPhone } from './bdPhone'

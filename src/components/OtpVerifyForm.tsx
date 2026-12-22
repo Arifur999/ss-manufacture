@@ -12,7 +12,7 @@ import { authMessage } from '../lib/authMessages'
 // nothing about which call checks the code: the page hands it `onSubmit` and
 // `onResend`, because a code typed after a password is checked together with
 // that password and one typed on its own is not (see
-// hatim_Backend/src/app/shared/loginFlow.ts for why those differ).
+// ss-manufacture-backend/src/app/shared/loginFlow.ts for why those differ).
 //
 // The one clock on screen counts down to when another code may be asked for,
 // and its label says exactly that. The code's own lifetime is deliberately not
